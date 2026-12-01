@@ -86,6 +86,31 @@ What's left is adding these function secrets as each service is connected:
 
 Until the Meta keys are set, `/optimizer` reports "Meta credentials not set" and does nothing.
 
+## Supplier quotes (`/quote-request`)
+
+Every supplier quote request goes out by email from **jeffrey@bonlifeoil.info** (Resend),
+with a copy (bcc) to the same inbox and replies going there too. Process for each new quote:
+
+1. Find the supplier in `public.bonlife_supplier` and the products in
+   `public.bonlife_supply_cost` (private tables: supplier, cost, markup, status).
+   Add the supplier first if it's new.
+2. Insert the request in Spanish and send it:
+
+   ```sql
+   with q as (
+     insert into public.bonlife_quote_request (supplier_id, to_email, subject, for_customer, body_text)
+     values ('sol-taino', 'ventas@soltaino.com', 'Solicitud de cotización: …', 'Pedido de …', $body$…$body$)
+     returning id)
+   select id, public.bonlife_send_quote_request(id) from q;
+   ```
+
+   Ask for: unit and box price, whether ITBIS is included, minimum order, personalization
+   cost (logo), delivery time and cost, and payment/credit terms.
+3. Check `status` (`sent` / `failed`, with `error`) on the row.
+4. When the supplier answers, put the prices in `reply_summary`, set `status = 'answered'`,
+   update `bonlife_supply_cost`, and price the client at cost × 1.73 (covers ITBIS, cushion,
+   countryside delivery, hotel discount and 60-day terms).
+
 ## Weekly SEO report
 
 `/seo-report` emails a Search Console summary every Monday at 08:43 Santo Domingo
