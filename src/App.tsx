@@ -1,10 +1,10 @@
-import { lazy, Suspense, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import AppErrorBoundary from "@/components/AppErrorBoundary";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import Index from "./pages/Index";
 
 const BuyersForm = lazy(() => import("./pages/BuyersForm"));
@@ -38,7 +38,22 @@ const RouteLoader = () => (
 );
 
 type RouterShell = (props: { children: ReactNode }) => JSX.Element;
-const BrowserShell: RouterShell = ({ children }) => <BrowserRouter>{children}</BrowserRouter>;
+// The Whop pixel in index.html records the first page view; this records in-app navigation.
+const PixelPageViews = () => {
+  const { pathname } = useLocation();
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    (window as unknown as { whop?: { track: (e: string) => void } }).whop?.track("page");
+  }, [pathname]);
+  return null;
+};
+const BrowserShell: RouterShell = ({ children }) => (
+  <BrowserRouter>
+    <PixelPageViews />
+    {children}
+  </BrowserRouter>
+);
 
 export const AppTree = ({ Router }: { Router: RouterShell }) => (
   <QueryClientProvider client={queryClient}>

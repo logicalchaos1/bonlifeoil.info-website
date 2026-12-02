@@ -24,6 +24,12 @@ const JobDetail = () => {
     `Hola Bonlife, quiero aplicar a la posición de ${job.title} (${job.shift}) en ${job.location}.`
   );
   const whatsappHref = `https://wa.me/18299876764?text=${whatsappMessage}`;
+  // Whop Ads conversion: an "Aplicar" tap counts as a lead / application.
+  const trackApply = () => {
+    const whop = (window as unknown as { whop?: { track: (...args: unknown[]) => void } }).whop;
+    whop?.track("submit_application", { content_name: job.slug });
+    whop?.track("lead", { content_name: job.slug });
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -62,7 +68,7 @@ const JobDetail = () => {
               <span className="inline-flex items-center gap-1.5"><job.shiftIcon className="w-4 h-4 text-accent" /> {job.shift}</span>
               <span className="inline-flex items-center gap-1.5"><Clock className="w-4 h-4 text-accent" /> {job.type}</span>
             </div>
-            <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" onClick={trackApply}>
               <Button size="lg" className="bg-accent hover:bg-gold-light text-foreground font-bold px-8 rounded-full">
                 <MessageCircle className="w-5 h-5 mr-2" />
                 Aplicar por WhatsApp
@@ -121,7 +127,7 @@ const JobDetail = () => {
           <p className="text-primary-foreground/70 mb-8">
             Escríbenos por WhatsApp con tu nombre y disponibilidad, y te contactaremos para coordinar una entrevista.
           </p>
-          <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" onClick={trackApply}>
             <Button size="lg" className="bg-accent hover:bg-gold-light text-foreground font-bold px-8 rounded-full">
               <MessageCircle className="w-5 h-5 mr-2" />
               Aplicar Ahora
