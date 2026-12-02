@@ -78,6 +78,17 @@
          built markup); keep that content visible until the script takes over each element. */
       #root[data-ssr] [style*="opacity:0"] { opacity: 1 !important; transform: none !important; }
     </style>
+    <!-- Whop pixel (account biz_wa8dQuoOWutLxD): required for Whop Ads that link to this site. -->
+    <script>
+      !function(w,d,s,u,n,a,b){if(w[n])return;a=w[n]={q:[],t:+new Date,s:[],o:u,
+        track:function(){a.q.push([+new Date].concat([].slice.call(arguments)))},
+        setScope:function(){a.s=[].filter.call(arguments,function(x){return typeof x==="string"});a.q.push([+new Date,"setScope"].concat([].slice.call(arguments)))},
+        scope:function(){var c=[].slice.call(arguments);return{track:function(){a.q.push([+new Date,{scope:c}].concat([].slice.call(arguments)))}}}};
+        b=d.createElement(s);b.async=1;b.src=u+"/s.js";var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(b,f)
+      }(window,document,"script","https://t.whop.tw","whop");
+      whop.setScope("biz_wa8dQuoOWutLxD");
+      whop.track("page");
+    </script>
   </head>
 
   <body>
