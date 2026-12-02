@@ -3,7 +3,7 @@ import {
   Filter, ThermometerSun, ShieldCheck, CheckCircle2,
   Truck, PackageCheck, Route, Wrench,
   Handshake, TrendingUp, Users, ClipboardList,
-  Moon, Sun,
+  Sun,
 } from 'lucide-react';
 
 export interface JobResponsibility {
@@ -30,12 +30,12 @@ export const jobs: Job[] = [
     slug: 'filtracion-aceite',
     title: 'Trabajador de Filtración de Aceite',
     location: 'Bávaro, República Dominicana',
-    shift: 'Turno nocturno',
-    shiftIcon: Moon,
+    shift: 'Turno diurno',
+    shiftIcon: Sun,
     type: 'Tiempo completo',
-    summary: 'Filtración y mantenimiento de aceite de freidora durante el turno nocturno.',
+    summary: 'Filtración y mantenimiento de aceite de freidora durante el turno diurno.',
     description:
-      'Bonlife busca un trabajador de filtración de aceite para turno nocturno en Bávaro. Esta persona será responsable de filtrar y dar mantenimiento al aceite de freidora siguiendo nuestros protocolos de calidad, ayudando a extender su vida útil y mantener los estándares de fritura que nuestros clientes esperan.',
+      'Bonlife busca un trabajador de filtración de aceite para turno diurno en Bávaro. Esta persona será responsable de filtrar y dar mantenimiento al aceite de freidora siguiendo nuestros protocolos de calidad, ayudando a extender su vida útil y mantener los estándares de fritura que nuestros clientes esperan.',
     responsibilities: [
       {
         icon: Filter,
@@ -59,7 +59,7 @@ export const jobs: Job[] = [
       },
     ],
     requirements: [
-      'Disponibilidad para trabajar turno nocturno',
+      'Disponibilidad para trabajar turno diurno',
       'Experiencia previa en cocina, freidoras o mantenimiento de equipos (preferible, no obligatorio)',
       'Capacidad de seguir protocolos de seguridad e higiene alimentaria',
       'Responsable, puntual y con atención al detalle',
