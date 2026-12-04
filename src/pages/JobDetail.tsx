@@ -1,10 +1,11 @@
 import React from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { ArrowLeft, MessageCircle, MapPin, Clock, CheckCircle2, Briefcase } from 'lucide-react';
+import { ArrowLeft, MessageCircle, MapPin, Clock, CheckCircle2, Briefcase, Phone, ClipboardList } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import BonlifeLogo from '@/components/BonlifeLogo';
 import { getJobBySlug } from '@/data/jobs';
 import { useSeo } from '@/hooks/use-seo';
+import JobApplyForm from '@/components/JobApplyForm';
 
 const JobDetail = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -23,12 +24,17 @@ const JobDetail = () => {
   const whatsappMessage = encodeURIComponent(
     `Hola Bonlife, quiero aplicar a la posición de ${job.title} (${job.shift}) en ${job.location}.`
   );
+  // Same tab on purpose: Facebook/Instagram in-app browsers (where ads open) often fail
+  // to hand a new-tab wa.me link to the WhatsApp app.
   const whatsappHref = `https://wa.me/18299876764?text=${whatsappMessage}`;
-  // Whop Ads conversion: an "Aplicar" tap counts as a lead / application.
-  const trackApply = () => {
+  const phoneHref = 'tel:+18299876764';
+  const phoneLabel = '+1 (829) 987-6764';
+  // Whop Ads conversions: the form counts as an application; WhatsApp and call taps as contacts.
+  const trackApply = (kind: 'form' | 'whatsapp' | 'call' = 'whatsapp') => {
     const whop = (window as unknown as { whop?: { track: (...args: unknown[]) => void } }).whop;
-    whop?.track("submit_application", { content_name: job.slug });
-    whop?.track("lead", { content_name: job.slug });
+    if (kind === 'form') whop?.track('submit_application', { content_name: job.slug });
+    else whop?.track('contact', { content_name: `${job.slug}:${kind}` });
+    whop?.track('lead', { content_name: `${job.slug}:${kind}` });
   };
 
   return (
@@ -68,13 +74,37 @@ const JobDetail = () => {
               <span className="inline-flex items-center gap-1.5"><job.shiftIcon className="w-4 h-4 text-accent" /> {job.shift}</span>
               <span className="inline-flex items-center gap-1.5"><Clock className="w-4 h-4 text-accent" /> {job.type}</span>
             </div>
-            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" onClick={trackApply}>
+            <a href="#aplicar">
               <Button size="lg" className="bg-accent hover:bg-gold-light text-foreground font-bold px-8 rounded-full">
-                <MessageCircle className="w-5 h-5 mr-2" />
-                Aplicar por WhatsApp
+                <ClipboardList className="w-5 h-5 mr-2" />
+                Aplicar en 30 segundos
               </Button>
             </a>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3 text-sm">
+              <a href={whatsappHref} onClick={() => trackApply('whatsapp')} className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-4 py-2 font-semibold text-white">
+                <MessageCircle className="w-4 h-4" /> WhatsApp
+              </a>
+              <a href={phoneHref} onClick={() => trackApply('call')} className="inline-flex items-center gap-1.5 rounded-full border border-primary-foreground/30 px-4 py-2 font-semibold text-primary-foreground">
+                <Phone className="w-4 h-4" /> {phoneLabel}
+              </a>
+            </div>
           </div>
+        </div>
+      </section>
+
+      {/* Apply form, right under the hero so ad visitors see it first */}
+      <section id="aplicar" className="py-10 md:py-14 px-4 bg-muted/40 scroll-mt-4">
+        <div className="container mx-auto max-w-md">
+          <h2 className="text-2xl font-bold text-foreground mb-1 text-center">Aplique aquí</h2>
+          <p className="text-muted-foreground text-center mb-6">Déjenos sus datos y le llamamos para la entrevista.</p>
+          <JobApplyForm
+            jobSlug={job.slug}
+            jobTitle={`${job.title} (${job.shift}) – ${job.location}`}
+            whatsappHref={whatsappHref}
+            phoneHref={phoneHref}
+            phoneLabel={phoneLabel}
+            onApplied={trackApply}
+          />
         </div>
       </section>
 
@@ -125,14 +155,28 @@ const JobDetail = () => {
           <Briefcase className="w-14 h-14 text-accent mx-auto mb-6" />
           <h2 className="text-2xl md:text-3xl font-bold mb-4">¿Interesado en la posición?</h2>
           <p className="text-primary-foreground/70 mb-8">
-            Escríbenos por WhatsApp con tu nombre y disponibilidad, y te contactaremos para coordinar una entrevista.
+            Llene la solicitud, escríbanos por WhatsApp o llámenos al {phoneLabel}, y le contactamos para coordinar una entrevista.
           </p>
-          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" onClick={trackApply}>
-            <Button size="lg" className="bg-accent hover:bg-gold-light text-foreground font-bold px-8 rounded-full">
-              <MessageCircle className="w-5 h-5 mr-2" />
-              Aplicar Ahora
-            </Button>
-          </a>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            <a href="#aplicar">
+              <Button size="lg" className="bg-accent hover:bg-gold-light text-foreground font-bold px-8 rounded-full w-full">
+                <ClipboardList className="w-5 h-5 mr-2" />
+                Aplicar Ahora
+              </Button>
+            </a>
+            <a href={whatsappHref} onClick={() => trackApply('whatsapp')}>
+              <Button size="lg" className="bg-[#25D366] hover:bg-[#20BA5A] text-white font-bold px-8 rounded-full w-full">
+                <MessageCircle className="w-5 h-5 mr-2" />
+                WhatsApp
+              </Button>
+            </a>
+            <a href={phoneHref} onClick={() => trackApply('call')}>
+              <Button size="lg" variant="outline" className="rounded-full w-full text-foreground">
+                <Phone className="w-5 h-5 mr-2" />
+                Llamar
+              </Button>
+            </a>
+          </div>
         </div>
       </section>
 
