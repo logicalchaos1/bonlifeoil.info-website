@@ -27,43 +27,42 @@ export interface Job {
 
 export const jobs: Job[] = [
   {
-    slug: 'filtracion-aceite',
-    title: 'Trabajador de Filtración de Aceite',
+    slug: 'ayudante-de-cocina',
+    title: 'Ayudante de Cocina',
     location: 'Bávaro, República Dominicana',
     shift: 'Turno diurno',
     shiftIcon: Sun,
     type: 'Tiempo completo',
-    summary: 'Filtración y mantenimiento de aceite de freidora durante el turno diurno.',
+    summary: 'Ayudante de cocina en Bávaro, turno de día: colar y cambiar el aceite de las freidoras y mantenerlas limpias. Trabajo sencillo, no necesita experiencia.',
     description:
-      'Bonlife busca un trabajador de filtración de aceite para turno diurno en Bávaro. Esta persona será responsable de filtrar y dar mantenimiento al aceite de freidora siguiendo nuestros protocolos de calidad, ayudando a extender su vida útil y mantener los estándares de fritura que nuestros clientes esperan.',
+      'Buscamos un ayudante de cocina para turno de día en Bávaro. El trabajo es sencillo: colar (filtrar) y cambiar el aceite de las freidoras, mantenerlas limpias y anotar lo que hizo en una hoja. Si ha trabajado en una cocina, mejor, pero no es obligatorio.',
     responsibilities: [
       {
         icon: Filter,
-        title: 'Filtración de aceite',
-        description: 'Filtrar el aceite de las freidoras según el cronograma establecido (cada 8–10 horas) para maximizar su vida útil y mantener la calidad de fritura.',
+        title: 'Colar y cambiar el aceite',
+        description: 'Pasar el aceite de las freidoras por el filtro y cambiarlo cuando le toca, más o menos cada 8 a 10 horas de uso.',
       },
       {
         icon: ThermometerSun,
-        title: 'Control de temperatura',
-        description: 'Monitorear y registrar la temperatura del aceite durante el turno, asegurando que se mantenga dentro del rango óptimo.',
+        title: 'Revisar la temperatura',
+        description: 'Mirar el termómetro de la freidora durante el turno y anotar la temperatura.',
       },
       {
         icon: ShieldCheck,
-        title: 'Higiene y seguridad',
-        description: 'Cumplir con los protocolos de manejo seguro de aceite caliente y equipos de fritura, y mantener la estación de trabajo limpia y organizada.',
+        title: 'Limpieza y cuidado',
+        description: 'Mantener las freidoras y el área limpias, y manejar el aceite caliente con cuidado y con el equipo de protección.',
       },
       {
         icon: CheckCircle2,
-        title: 'Registro de bitácora',
-        description: 'Completar los registros de filtración y cambio de aceite requeridos para control de calidad interno.',
+        title: 'Anotar lo que hizo',
+        description: 'Llenar una hoja sencilla con cada colada y cada cambio de aceite.',
       },
     ],
     requirements: [
-      'Disponibilidad para trabajar turno diurno',
-      'Experiencia previa en cocina, freidoras o mantenimiento de equipos (preferible, no obligatorio)',
-      'Capacidad de seguir protocolos de seguridad e higiene alimentaria',
-      'Responsable, puntual y con atención al detalle',
-      'Residir en Bávaro o zonas cercanas',
+      'Disponible de día, tiempo completo',
+      'Responsable y puntual',
+      'Experiencia en cocina ayuda, pero no es obligatoria',
+      'Vivir en Bávaro o cerca (Verón, Friusa, Punta Cana)',
     ],
   },
   {
@@ -150,4 +149,7 @@ export const jobs: Job[] = [
   },
 ];
 
-export const getJobBySlug = (slug: string | undefined) => jobs.find((job) => job.slug === slug);
+// Renamed jobs: old slugs still used by running ads.
+const RENAMED: Record<string, string> = { 'filtracion-aceite': 'ayudante-de-cocina' };
+export const getJobBySlug = (slug: string | undefined) =>
+  jobs.find((job) => job.slug === (slug && RENAMED[slug] ? RENAMED[slug] : slug));

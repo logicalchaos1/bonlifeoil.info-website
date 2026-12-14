@@ -11,6 +11,11 @@
       "source": "/aceite-de-palma",
       "destination": "/aceite-para-freir",
       "permanent": true
+    },
+    {
+      "source": "/empleos/filtracion-aceite",
+      "destination": "/empleos/ayudante-de-cocina",
+      "permanent": true
     }
   ]
 }
