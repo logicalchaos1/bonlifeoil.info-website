@@ -3,9 +3,46 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { ArrowLeft, MessageCircle, MapPin, Clock, CheckCircle2, Briefcase, Phone, ClipboardList } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import BonlifeLogo from '@/components/BonlifeLogo';
-import { getJobBySlug } from '@/data/jobs';
-import { useSeo } from '@/hooks/use-seo';
+import { getJobBySlug, type Job } from '@/data/jobs';
+import { useSeo, SITE_URL } from '@/hooks/use-seo';
 import JobApplyForm from '@/components/JobApplyForm';
+
+const esc = (t: string) => t.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!));
+
+// Google for Jobs: https://developers.google.com/search/docs/appearance/structured-data/job-posting
+const jobPostingLd = (job: Job) => {
+  const [city] = job.location.split(',');
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'JobPosting',
+    title: job.title,
+    description:
+      `<p>${esc(job.description)}</p>` +
+      `<p><strong>Qué hará:</strong></p><ul>${job.responsibilities.map((r) => `<li>${esc(r.title)}: ${esc(r.description)}</li>`).join('')}</ul>` +
+      `<p><strong>Qué buscamos:</strong></p><ul>${job.requirements.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` +
+      `<p>${esc(job.shift)} · ${esc(job.type)}. Aplique en ${SITE_URL}/empleos/${job.slug} o por WhatsApp al 829-987-6764.</p>`,
+    datePosted: job.postedAt,
+    validThrough: `${job.validThrough}T23:59:00-04:00`,
+    employmentType: job.type === 'Tiempo completo' ? 'FULL_TIME' : 'PART_TIME',
+    directApply: true,
+    hiringOrganization: {
+      '@type': 'Organization',
+      name: 'Bonlife Oil',
+      sameAs: SITE_URL,
+      logo: `${SITE_URL}/bonlife-logo-square.png`,
+    },
+    jobLocation: {
+      '@type': 'Place',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: city.trim(),
+        addressRegion: 'La Altagracia',
+        addressCountry: 'DO',
+      },
+    },
+    url: `${SITE_URL}/empleos/${job.slug}`,
+  };
+};
 
 const JobDetail = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -13,8 +50,9 @@ const JobDetail = () => {
   useSeo({
     title: job ? `Empleo: ${job.title} en ${job.location.split(",")[0]} | Bonlife Oil` : 'Empleos | Bonlife Oil',
     description: job ? job.summary : 'Vacantes de empleo en Bonlife Oil.',
-    path: `/empleos/${slug}`,
+    path: `/empleos/${job?.slug ?? slug}`,
     noindex: !job,
+    jsonLd: job?.postedAt ? jobPostingLd(job) : undefined,
   });
 
   if (!job) {
