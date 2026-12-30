@@ -23,11 +23,17 @@ export interface Job {
   description: string;
   responsibilities: JobResponsibility[];
   requirements: string[];
+  // Set to publish the job to Google for Jobs (JobPosting data): when it went up, and
+  // until when it is open. Listings past validThrough drop out of Google.
+  postedAt?: string;
+  validThrough?: string;
 }
 
 export const jobs: Job[] = [
   {
     slug: 'ayudante-de-cocina',
+    postedAt: '2026-12-14',
+    validThrough: '2027-02-12',
     title: 'Ayudante de Cocina',
     location: 'Bávaro, República Dominicana',
     shift: 'Turno diurno',
